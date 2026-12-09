@@ -34,8 +34,9 @@ Worlds additions come directly from the broadcast sheet's Team Information tab:
 Mate y Tapa and the independent side-event entrants have no logo link in that
 sheet and retain the initials fallback.
 
-Kick-Off 2027 additions from that event's Team Information tab: ALL GAMERS
-GLOBAL, Geekay Esports, Gen.G Mobil1 Racing, M80, and Team Heretics (white
-variant for the dark theme). FaZe Clan, Kansas City Pioneers, PCS Stride, PWR,
-Wolves Esports, and Team Vision links are private or missing, so those teams
-use the initials fallback until a file is added.
+Kick-Off 2027 additions, all from that event's sheet (Team Information and
+the Invited Team Information tab's brand-kit links): ALL GAMERS GLOBAL,
+Geekay Esports, Gen.G Mobil1 Racing, M80, Team Heretics (white variant),
+FaZe Clan (dark-background mark), PWR (yellow W mark), Team Vision, and
+Kansas City Pioneers (gradient horse head). Wolves Esports and PCS Stride have
+only private links in the sheet and use the initials fallback.
