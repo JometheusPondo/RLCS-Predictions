@@ -1,5 +1,6 @@
 import type { Match, Pick } from '../types/api';
 import { sideState, sideRingClass, type SideState, type SideVisual } from '../lib/matches';
+import { SeedLabel } from './SeedLabel';
 import { TeamLogo } from './TeamLogo';
 import { UnderdogBadge } from './UnderdogBadge';
 
@@ -42,6 +43,7 @@ export function MatchCard({ match, userPick, onPick, bypassLock = false, ownerOv
       <div className="flex items-stretch">
         <Side
           teamName={match.team_a || match.placeholder_a || 'Team to be confirmed'}
+          seed={match.seed_a}
           state={a}
           align="left"
           isUnderdog={match.underdog?.side === 'A'}
@@ -52,6 +54,7 @@ export function MatchCard({ match, userPick, onPick, bypassLock = false, ownerOv
         </div>
         <Side
           teamName={match.team_b || match.placeholder_b || 'Team to be confirmed'}
+          seed={match.seed_b}
           state={b}
           align="right"
           isUnderdog={match.underdog?.side === 'B'}
@@ -73,6 +76,8 @@ export function MatchCard({ match, userPick, onPick, bypassLock = false, ownerOv
 // row, not inside this box.
 interface SideProps {
   teamName: string;
+  // seed shows as "#N" on the side nearest the "vs"; null hides it.
+  seed: number | null;
   state: SideState;
   align: 'left' | 'right';
   // isUnderdog draws the orange underdog ring on this side. The text label
@@ -81,7 +86,7 @@ interface SideProps {
   onClick?: () => void;
 }
 
-function Side({ teamName, state, align, isUnderdog, onClick }: SideProps) {
+function Side({ teamName, seed, state, align, isUnderdog, onClick }: SideProps) {
   const className = [
     'flex min-w-0 flex-1 items-center gap-2 px-4 py-3 text-sm font-medium transition-colors duration-150',
     visualClasses[state.visual],
@@ -96,9 +101,11 @@ function Side({ teamName, state, align, isUnderdog, onClick }: SideProps) {
       <>
         <TeamLogo teamName={teamName} />
         {name}
+        <SeedLabel seed={seed} />
       </>
     ) : (
       <>
+        <SeedLabel seed={seed} />
         {name}
         <TeamLogo teamName={teamName} />
       </>

@@ -380,7 +380,17 @@ const matchSelectColumns = `
 	m.id, m.team_a, m.team_b, m.team_a_score, m.team_b_score,
 	m.winner, m.status, m.scheduled_at,
 	m.placeholder_a, m.placeholder_b, m.slot, m.best_of, m.event_date,
-	r.id, r.stage, r.sort_order, r.name
+	r.id, r.stage, r.sort_order, r.name,
+	sa.seed, sb.seed
+`
+
+// matchFromJoins pairs with matchSelectColumns: the round, plus each side's
+// seed for the round's event. Placeholder sides store team "" and never match.
+const matchFromJoins = `
+	FROM matches m
+	JOIN rounds r ON r.id = m.round_id
+	LEFT JOIN team_seeds sa ON sa.tournament_id = r.tournament_id AND sa.team_name = m.team_a
+	LEFT JOIN team_seeds sb ON sb.tournament_id = r.tournament_id AND sb.team_name = m.team_b
 `
 
 // rowScanner accepts both *sql.Row and *sql.Rows so scanMatch works for
@@ -397,6 +407,7 @@ func scanMatch(s rowScanner, m *models.Match) error {
 		&m.Winner, &m.Status, &m.ScheduledAt,
 		&m.PlaceholderA, &m.PlaceholderB, &m.Slot, &m.BestOf, &m.EventDate,
 		&m.Round.ID, &m.Round.Stage, &m.Round.SortOrder, &m.Round.Name,
+		&m.SeedA, &m.SeedB,
 	)
 }
 
@@ -410,9 +421,7 @@ func scanMatch(s rowScanner, m *models.Match) error {
 // Match.Locked.
 func (db *EventStore) ListMatches(ctx context.Context) ([]models.Match, error) {
 	q := `
-		SELECT ` + matchSelectColumns + `
-		FROM matches m
-		JOIN rounds r ON r.id = m.round_id
+		SELECT ` + matchSelectColumns + matchFromJoins + `
 		WHERE r.tournament_id = ?
 		ORDER BY r.sort_order ASC, m.id ASC
 	`
@@ -451,9 +460,7 @@ func (db *EventStore) ListMatches(ctx context.Context) ([]models.Match, error) {
 func (db *DB) GetMatch(ctx context.Context, id string) (*models.Match, error) {
 	var m models.Match
 	q := `
-		SELECT ` + matchSelectColumns + `
-		FROM matches m
-		JOIN rounds r ON r.id = m.round_id
+		SELECT ` + matchSelectColumns + matchFromJoins + `
 		WHERE m.id = ?
 	`
 	err := scanMatch(db.QueryRowContext(ctx, q, id), &m)

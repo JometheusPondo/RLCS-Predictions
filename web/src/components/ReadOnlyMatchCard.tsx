@@ -1,5 +1,6 @@
 import type { Match, Pick } from '../types/api';
 import { sideState, sideRingClass, type SideVisual } from '../lib/matches';
+import { SeedLabel } from './SeedLabel';
 import { TeamLogo } from './TeamLogo';
 import { UnderdogBadge } from './UnderdogBadge';
 
@@ -49,6 +50,7 @@ export function ReadOnlyMatchCard({ match, userPick }: ReadOnlyMatchCardProps) {
         >
           <TeamLogo teamName={match.team_a} />
           <span>{match.team_a || match.placeholder_a || 'Team to be confirmed'}</span>
+          <SeedLabel seed={match.seed_a} />
         </div>
         <div className="flex shrink-0 items-center px-3 text-sm font-medium text-zinc-400">
           {center}
@@ -56,6 +58,7 @@ export function ReadOnlyMatchCard({ match, userPick }: ReadOnlyMatchCardProps) {
         <div
           className={`flex min-w-0 flex-1 items-center justify-end gap-2 px-4 py-3 text-right text-sm font-medium ${visualClasses[b.visual]} ${sideRingClass(b.visual, bUnderdog)}`}
         >
+          <SeedLabel seed={match.seed_b} />
           <span>{match.team_b || match.placeholder_b || 'Team to be confirmed'}</span>
           <TeamLogo teamName={match.team_b} />
         </div>

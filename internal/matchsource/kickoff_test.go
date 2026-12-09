@@ -101,3 +101,34 @@ func TestKickoffIdentityAndLockSurviveTeamResolution(t *testing.T) {
 		t.Fatalf("match I did not resolve under the same ID: %+v", i)
 	}
 }
+
+func TestKickoffSeedsFromTeamInformation(t *testing.T) {
+	rows := readCSVString(t, `team_id,Seed,Team Name,Short Name
+MENA1,1,Team Falcons,Falcons
+SAM1,10,FURIA,FURIA
+OCE2,23,Wildcard Gaming,WC
+EU8,24,[EU Kick-Off Open Winner],
+,,Crnovy,
+`)
+	seeds, err := parseKickoffSeeds(rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]int{"Team Falcons": 1, "FURIA": 10, "Wildcard": 23}
+	if len(seeds) != len(want) {
+		t.Fatalf("seeds = %v, want %v", seeds, want)
+	}
+	for team, seed := range want {
+		if seeds[team] != seed {
+			t.Fatalf("seeds = %v, want %v", seeds, want)
+		}
+	}
+
+	dup := readCSVString(t, "Seed,Team Name\n1,A\n1,B\n")
+	if _, err := parseKickoffSeeds(dup); err == nil {
+		t.Fatal("duplicate seed accepted")
+	}
+	if _, err := parseKickoffSeeds(readCSVString(t, "Rank,Team\n1,A\n")); err == nil {
+		t.Fatal("missing headers accepted")
+	}
+}

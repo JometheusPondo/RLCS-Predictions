@@ -158,6 +158,8 @@ func (p *Poller) sync(parentCtx context.Context) {
 		}
 	}
 
+	p.syncSeedsAndAutoPick(ctx)
+
 	syncedAt := time.Now().UTC().Format(time.RFC3339)
 	if err := p.db.UpdateLastSyncedAt(ctx, p.tournament.ID, syncedAt); err != nil {
 		p.logger.Warn("update last_synced_at failed", "err", err)
@@ -173,6 +175,30 @@ func (p *Poller) sync(parentCtx context.Context) {
 		"updated", updated,
 		"skipped", skipped,
 	)
+}
+
+// syncSeedsAndAutoPick refreshes team seeds when the source publishes them,
+// then fills in the higher seed for anyone with no pick on a locked match.
+// Failures are logged only: seeds are a display nicety and the auto-pick
+// retries every sync, so neither should mark the match sync as failed.
+func (p *Poller) syncSeedsAndAutoPick(ctx context.Context) {
+	if src, ok := p.source.(matchsource.SeedSource); ok {
+		seeds, err := src.FetchSeeds(ctx)
+		if err != nil {
+			p.logger.Warn("seed fetch failed", "err", err)
+		} else if err := p.db.ReplaceTeamSeeds(ctx, p.tournament.ID, seeds); err != nil {
+			p.logger.Warn("seed store failed", "err", err)
+		}
+	}
+
+	added, err := p.db.ForTournament(p.tournament.ID).AutoPickHigherSeed(ctx)
+	if err != nil {
+		p.logger.Warn("higher-seed auto-pick failed", "err", err)
+		return
+	}
+	if added > 0 {
+		p.logger.Info("higher-seed auto-picks added", "count", added)
+	}
 }
 
 func (p *Poller) recordError(err error) {

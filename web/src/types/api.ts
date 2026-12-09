@@ -85,6 +85,9 @@ export interface Match {
   // picked it, or null when the match has no single underdog. Revealed only
   // once the match is locked (pick distribution frozen). See scoring.UnderdogSide.
   underdog: { side: Pick; picks: number } | null;
+  // Each team's tournament seed (1 = top seed); null when unseeded or TBD.
+  seed_a: number | null;
+  seed_b: number | null;
 }
 
 export interface SyncStatus {

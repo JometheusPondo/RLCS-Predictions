@@ -128,6 +128,9 @@ type UnderdogInfo struct {
 // match has started, or the match is completed). The frontend uses it to
 // gate tappability; the server also enforces it independently on writes.
 //
+// SeedA / SeedB are each team's tournament seed (1 = top seed), joined from
+// team_seeds at read time. Nil for placeholder sides and unseeded teams.
+//
 // Underdog is also COMPUTED, not stored. It carries the underdog side and the
 // human-pick count for that side, or is nil when the match has no single
 // underdog. Set only by ListMatchesWithUnderdog and only on LOCKED matches,
@@ -149,6 +152,8 @@ type Match struct {
 	Slot         *string       `json:"slot"`
 	Locked       bool          `json:"locked"`
 	Underdog     *UnderdogInfo `json:"underdog"`
+	SeedA        *int          `json:"seed_a"`
+	SeedB        *int          `json:"seed_b"`
 }
 
 // SyncStatus is the shape returned by GET /api/sync/status.

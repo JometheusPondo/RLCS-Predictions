@@ -20,6 +20,7 @@ const (
 
 	kickoffBracketGID  = "646707458"
 	kickoffScheduleGID = "1663218581"
+	kickoffTeamInfoGID = "737110001"
 )
 
 // kickoffFirstDay is the venue calendar date of "Day 1".
@@ -85,6 +86,53 @@ func (s *KickoffSource) FetchMatches(ctx context.Context) ([]models.Match, error
 		return nil, fmt.Errorf("Kick-Off schedule tab: %w", err)
 	}
 	return parseKickoff(bracket, schedule, s.sheet.tournamentID)
+}
+
+// FetchSeeds reads each team's seed from the Team Information tab.
+func (s *KickoffSource) FetchSeeds(ctx context.Context) (map[string]int, error) {
+	rows, err := s.sheet.fetchCSV(ctx, kickoffTeamInfoGID)
+	if err != nil {
+		return nil, fmt.Errorf("Kick-Off team information tab: %w", err)
+	}
+	return parseKickoffSeeds(rows)
+}
+
+// parseKickoffSeeds finds the "Seed" and "Team Name" columns by header and
+// keeps every row with a whole-number seed and a real team name. Rows still
+// holding a bracketed placeholder ("[EU Kick-Off Open Winner]") are skipped.
+func parseKickoffSeeds(rows [][]string) (map[string]int, error) {
+	if len(rows) == 0 {
+		return nil, fmt.Errorf("Kick-Off team information is empty")
+	}
+	seedCol, nameCol := -1, -1
+	for col, cell := range rows[0] {
+		switch strings.TrimSpace(cell) {
+		case "Seed":
+			seedCol = col
+		case "Team Name":
+			nameCol = col
+		}
+	}
+	if seedCol < 0 || nameCol < 0 {
+		return nil, fmt.Errorf("Kick-Off team information headers changed")
+	}
+
+	seeds := make(map[string]int)
+	taken := make(map[int]string)
+	for _, row := range rows[1:] {
+		seed, err := strconv.Atoi(strings.TrimSpace(cellInRow(row, seedCol)))
+		name := strings.TrimSpace(cellInRow(row, nameCol))
+		if err != nil || seed < 1 || name == "" || strings.HasPrefix(name, "[") || looksLikePlaceholderTeamName(name) {
+			continue
+		}
+		name = normalizeTeamName(name)
+		if other, dup := taken[seed]; dup {
+			return nil, fmt.Errorf("Kick-Off seed %d given to both %s and %s", seed, other, name)
+		}
+		taken[seed] = name
+		seeds[name] = seed
+	}
+	return seeds, nil
 }
 
 func parseKickoff(bracket, schedule [][]string, tournamentID int) ([]models.Match, error) {
