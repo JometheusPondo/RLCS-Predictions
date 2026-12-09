@@ -1,10 +1,41 @@
 # RLCS Predictions
 
 A Go/SQLite server and React/TypeScript frontend for broadcast talent predictions.
-World Championship 2026 is the active event. Existing Major data remains in the
-same database and is available through the read-only Event selector.
+The RLCS Club Championship Kick-Off 2027 is the active event. Paris Major and
+World Championship data remain in the same database and are available through
+the read-only Event selector.
 
-## Worlds 2026
+## Club Championship Kick-Off 2027
+
+Copper Box Arena, London, Wednesday December 9 through Sunday December 13, 2026.
+The site imports the public [Kick-Off broadcast sheet](https://docs.google.com/spreadsheets/d/1cKM6CwPLHrN1ncAcy8O4A5SSJSK5eUp2dyEIq_TfHoU/edit):
+
+| Tab | GID | Use |
+| --- | --- | --- |
+| Bracket Output | 646707458 | Teams, placeholders, scores, series lengths |
+| Overall Schedule | 1663218581 | Venue date, stream slot, start time |
+
+The event is one 24-team double-elimination bracket (top 8 seeds start in
+Upper Round 2, no Grand Final reset): 46 matches on one leaderboard.
+
+| Round | Matches | Series | Day |
+| --- | ---: | --- | --- |
+| Upper Round 1, Upper Round 2 | 8 + 8 | Bo5 | Wed Dec 9 |
+| Upper Quarterfinals, Lower Rounds 1–2 | 4 + 8 + 4 | Bo5 | Thu Dec 10 |
+| Lower Round 3 | 4 | Bo7 | Fri Dec 11 |
+| Upper Semifinals, Lower Round 4, Upper Final | 2 + 2 + 1 | Bo7 | Sat Dec 12 |
+| Lower Quarterfinals, Semifinal, Final, Grand Final | 2 + 1 + 1 + 1 | Bo7 | Sun Dec 13 |
+
+Round names and series lengths come from the bracket headings; the importer
+rejects a sheet whose round counts no longer match. Match IDs come from the
+sheet's match letters (A–X, Z–AU), so they survive "Winner of"/"Loser of"
+placeholders resolving. Dates, stream slots, and start times come from the
+Overall Schedule in `Europe/London`; a blank start time stays "Time to be
+confirmed". The Crnovy vs Forky showmatch (Bo3, Saturday) is an exhibition and
+is not imported. Source snapshots from December 9, 2026 are kept in
+`internal/matchsource/testdata/kickoff_*.csv`.
+
+## Worlds 2026 (archived)
 
 The site imports the public [Worlds broadcast sheet](https://docs.google.com/spreadsheets/d/1BuyYGV59e_fR8fUkdgIRiFheBUaokulpj7pRtE39f-c/edit):
 
@@ -87,7 +118,7 @@ On Windows, from the repository root:
 powershell -ExecutionPolicy Bypass -File ./run.ps1
 ```
 
-The launcher builds frontend and backend before starting Worlds at
+The launcher builds frontend and backend before starting the Kick-Off at
 `http://localhost:8080`. It uses `data/rlcs.db`, overriding a Linux database path
 in an existing `.env`. Optional arguments: `-Port 8081 -DatabasePath tmp/test.db`.
 Keep the terminal open while using the app.
@@ -132,13 +163,26 @@ rebuild the service with `docker compose up -d --build`. Verify both events,
 the Major's saved totals, and a successful Worlds sync before broadcast use.
 Backups contain the same account data as the database and should stay private.
 
+## Upgrading to the Kick-Off
+
+No schema migration is needed. On the first startup with
+`ACTIVE_EVENT=club-kickoff-2027`, the server saves a consistent backup,
+`<database>.pre-club-kickoff-2027-<timestamp>.bak`, then creates the Kick-Off
+and archives Worlds. Restarts reuse the same event without another backup.
+Check that the server's `.env` does not still pin `ACTIVE_EVENT=worlds-2026`.
+
+Missing logos return a non-cacheable 404 rather than the app page, and logo
+URLs carry a version (`LOGO_VERSION` in `web/src/lib/logos.ts`) so Cloudflare
+cannot keep serving an old response after logos change. Bump it when logos change.
+
 ## Configuration
 
 `.env` is loaded at startup; process environment variables take precedence.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `ACTIVE_EVENT` | `worlds-2026` | Active event preset |
+| `ACTIVE_EVENT` | `club-kickoff-2027` | Active event preset |
+| `KICKOFF_SPREADSHEET_ID` | Linked Kick-Off sheet ID | Kick-Off data source |
 | `WORLDS_SPREADSHEET_ID` | Linked Worlds sheet ID | Worlds data source |
 | `SHEET_POLL_INTERVAL` | `2m` | Worlds refresh interval |
 | `DATABASE_PATH` | `./data/rlcs.db` | Persistent SQLite database |

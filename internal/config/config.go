@@ -16,10 +16,33 @@ const (
 	MatchSourceSheet      = "sheet"
 )
 
+// Event preset IDs for ACTIVE_EVENT. Each preset owns a stable tournament
+// key, so restarting reuses the same event instead of creating a duplicate.
+const (
+	EventParisMajor = "paris-major-2026"
+	EventWorlds     = "worlds-2026"
+	EventKickoff    = "club-kickoff-2027"
+)
+
+// EventPreset describes one importable event.
+type EventPreset struct {
+	Page     string // unique tournament key (tournaments.liquipedia_page)
+	Name     string
+	Timezone string // venue timezone for start times and calendar days
+}
+
+// EventPresets lists every event the server can activate.
+var EventPresets = map[string]EventPreset{
+	EventParisMajor: {"Rocket_League_Championship_Series/2026/Paris_Major", "Paris Major 2026", "Europe/Paris"},
+	EventWorlds:     {"Rocket_League_Championship_Series/2026", "World Championship 2026", "America/Chicago"},
+	EventKickoff:    {"Rocket_League_Championship_Series/2027/Club_Kick-Off", "Club Championship Kick-Off 2027", "Europe/London"},
+}
+
 // Config bundles all runtime configuration. Loaded once at startup.
 type Config struct {
-	ActiveEvent         string
-	WorldsSpreadsheetID string
+	ActiveEvent          string
+	WorldsSpreadsheetID  string
+	KickoffSpreadsheetID string
 	Port                string
 	DatabasePath        string
 	LogLevel            slog.Level
@@ -67,8 +90,9 @@ func Load() (*Config, error) {
 	loadDotEnvIfPresent()
 
 	cfg := &Config{
-		ActiveEvent:         getEnv("ACTIVE_EVENT", "worlds-2026"),
-		WorldsSpreadsheetID: getEnv("WORLDS_SPREADSHEET_ID", "1BuyYGV59e_fR8fUkdgIRiFheBUaokulpj7pRtE39f-c"),
+		ActiveEvent:          getEnv("ACTIVE_EVENT", EventKickoff),
+		WorldsSpreadsheetID:  getEnv("WORLDS_SPREADSHEET_ID", "1BuyYGV59e_fR8fUkdgIRiFheBUaokulpj7pRtE39f-c"),
+		KickoffSpreadsheetID: getEnv("KICKOFF_SPREADSHEET_ID", "1cKM6CwPLHrN1ncAcy8O4A5SSJSK5eUp2dyEIq_TfHoU"),
 		Port:                getEnv("PORT", "8080"),
 		DatabasePath:        getEnv("DATABASE_PATH", "./data/rlcs.db"),
 		LiquipediaPage:      getEnv("LIQUIPEDIA_PAGE", "Rocket_League_Championship_Series/2026/Paris_Major"),
@@ -112,10 +136,10 @@ func Load() (*Config, error) {
 			cfg.MatchSource, MatchSourceLiquipedia, MatchSourceSheet)
 	}
 
-	if cfg.ActiveEvent != "worlds-2026" && cfg.ActiveEvent != "paris-major-2026" {
+	if _, ok := EventPresets[cfg.ActiveEvent]; !ok {
 		return nil, fmt.Errorf("unknown ACTIVE_EVENT %q", cfg.ActiveEvent)
 	}
-	if cfg.ActiveEvent == "worlds-2026" {
+	if cfg.ActiveEvent != EventParisMajor {
 		cfg.MatchSource = MatchSourceSheet
 	}
 	if cfg.SheetPollInterval <= 0 || cfg.LiquipediaPollInterval <= 0 {
@@ -129,6 +153,11 @@ func Load() (*Config, error) {
 // bans on bogus contact info per spec § 5.1.
 func (c *Config) HasPlaceholderUserAgent() bool {
 	return strings.Contains(c.LiquipediaUserAgent, "replace-me")
+}
+
+// ActivePreset returns the configured event preset. Load has validated it.
+func (c *Config) ActivePreset() EventPreset {
+	return EventPresets[c.ActiveEvent]
 }
 
 // ActivePollInterval returns the poll interval for the active match source.

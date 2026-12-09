@@ -71,11 +71,21 @@ func main() {
 		os.Exit(1)
 	}
 
-	page, name, timezone := cfg.LiquipediaPage, "Paris Major 2026", "Europe/Paris"
-	if cfg.ActiveEvent == "worlds-2026" {
-		page, name, timezone = "Rocket_League_Championship_Series/2026", "World Championship 2026", "America/Chicago"
+	preset := cfg.ActivePreset()
+	if cfg.ActiveEvent == config.EventParisMajor {
+		preset.Page = cfg.LiquipediaPage
 	}
-	tournament, err := database.ActivateTournament(ctx, page, name, timezone)
+
+	eventBackup, err := database.BackupBeforeNewEvent(ctx, cfg.DatabasePath, preset.Page, cfg.ActiveEvent)
+	if err != nil {
+		logger.Error("pre-event backup failed", "err", err)
+		os.Exit(1)
+	}
+	if eventBackup != "" {
+		logger.Info("pre-event backup saved", "path", eventBackup)
+	}
+
+	tournament, err := database.ActivateTournament(ctx, preset.Page, preset.Name, preset.Timezone)
 	if err != nil {
 		logger.Error("seed tournament failed", "err", err)
 		os.Exit(1)
@@ -160,8 +170,11 @@ func main() {
 // if the source-specific configuration is invalid (e.g., placeholder
 // Liquipedia user-agent in production, missing Google Sheets IDs).
 func buildMatchSource(cfg *config.Config, tournament *models.Tournament, logger *slog.Logger) (matchsource.MatchSource, error) {
-	if cfg.ActiveEvent == "worlds-2026" {
+	switch cfg.ActiveEvent {
+	case config.EventWorlds:
 		return matchsource.NewWorldsSource(tournament.ID, cfg.WorldsSpreadsheetID, logger.With("component", "worlds-source"))
+	case config.EventKickoff:
+		return matchsource.NewKickoffSource(tournament.ID, cfg.KickoffSpreadsheetID, logger.With("component", "kickoff-source"))
 	}
 	switch cfg.MatchSource {
 	case config.MatchSourceLiquipedia:

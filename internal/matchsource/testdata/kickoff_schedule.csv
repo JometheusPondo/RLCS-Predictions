@@ -1,0 +1,49 @@
+Match Letter,Day/Stream,Stage,B/O,Team 1,,,Team 2,B/O,Scheduled Start,Target Start,Act Start,"Start Delta
+(Act - Target)",Match Finish,Date,Series Length,Matchup/Schedule Confirmed?,,,,,,,,,,,,,,,Lead,Match,Buffer,,,,,,,
+C,Day 1 1A,Upper R1,9,FaZe Clan,0,0,Team Vision,4,3:00:00 PM,3:00:00 PM,,,,2026-12-09,Best-of-Five,Confirmed,,,,,,,,,,,,,,,,,,,,,,,,0
+A,Day 1 1B,Upper R1,5,Kansas City Pioneers,0,0,Wolves Esports,3,3:00:00 PM,3:00:00 PM,,,,2026-12-09,Best-of-Five,Confirmed,,,,,,,,,,,,,,,,,,,,,,,,0
+G,Day 1 2A,Upper R1,12,PWR,0,0,Team Heretics,6,,,,,,2026-12-09,Best-of-Five,Confirmed,,,,,,,,,,,,,,,,,,,,,,,,0
+F,Day 1 2B,Upper R1,22,Wildcard,0,0,FURIA,14,,,,,,2026-12-09,Best-of-Five,Confirmed,,,,,,,,,,,,,,,,,,,,,,,,0
+E,Day 1 3A,Upper R1,7,PCS Stride,0,0,NRG,1,,,,,,2026-12-09,Best-of-Five,Confirmed,,,,,,,,,,,,,,,,,,,,,,,,0
+D,Day 1 3B,Upper R1,24,Karmine Corp,0,0,Manchester City Esports,23,,,,,,2026-12-09,Best-of-Five,Confirmed,,,,,,,,,,,,,,,,,,,,,,,,0
+B,Day 1 4A,Upper R1,20,Geekay Esports,0,0,Spacestation Gaming,2,,,,,,2026-12-09,Best-of-Five,Confirmed,,,,,,,,,,,,,,,,,,,,,,,,0
+H,Day 1 4B,Upper R1,19,Twisted Minds,0,0,M80,17,,,,,,2026-12-09,Best-of-Five,Confirmed,,,,,,,,,,,,,,,,,,,,,,,,0
+N,Day 1 5A,Upper R2,8,ALL GAMERS GLOBAL,0,0,-,0,,,,,,2026-12-09,Best-of-Five,Confirmed,,,,,,,,,,,,,,,,,,,,,,,McKenzie,0
+I,Day 1 5B,Upper R2,21,Team Falcons,0,0,-,0,,,,,,2026-12-09,Best-of-Five,Confirmed,,,,,,,,,,,,,,,,,,,,,,,,0
+O,Day 1 6A,Upper R2,16,Gentle Mates,0,0,-,0,,,,,,2026-12-09,Best-of-Five,Confirmed,,,,,,,,,,,,,,,,,,,,,,,,
+K,Day 1 6B,Upper R2,11,Gen.G Mobil1 Racing,0,0,-,0,,,,,,2026-12-09,Best-of-Five,Confirmed,,,,,,,,,,,,,,,,,,,,,,,A-Stream Point-to-Point Time,25
+L,Day 1 7A,Upper R2,13,Team Vitality,0,0,-,0,,,,,,2026-12-09,Best-of-Five,Confirmed,,,,,,,,,,,,,,,,,,,,,,,B-Stream Point-to-Point Time,25
+M,Day 1 7B,Upper R2,10,FUT Esports,0,0,-,0,,,,,,2026-12-09,Best-of-Five,Confirmed,,,,,,,,,,,,,,,,,,,,,,,,
+P,Day 1 8A,Upper R2,15,Shopify Rebellion,0,0,-,0,,,,,,2026-12-09,Best-of-Five,Confirmed,,,,,,,,,,,,,,,,,,,,,,,,
+J,Day 1 8B,Upper R2,18,Ninjas in Pyjamas,0,0,-,0,,,,,,2026-12-09,Best-of-Five,Confirmed,,,,,,,,,,,,,,,,,,,,,,,,
+Q,Day 2,Upper QF,0,-,0,0,-,0,,,,,,2026-12-10,Best-of-Five,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+R,Day 2,Upper QF,0,-,0,0,-,0,,,,,,2026-12-10,Best-of-Five,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+S,Day 2,Upper QF,0,-,0,0,-,0,,,,,,2026-12-10,Best-of-Five,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+T,Day 2,Upper QF,0,-,0,0,-,0,,,,,,2026-12-10,Best-of-Five,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+Z,Day 2,Lower R1,0,-,0,0,-,0,,,,,,2026-12-10,Best-of-Five,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AA,Day 2,Lower R1,0,-,0,0,-,0,,,,,,2026-12-10,Best-of-Five,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AB,Day 2,Lower R1,0,-,0,0,-,0,,,,,,2026-12-10,Best-of-Five,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AC,Day 2,Lower R1,0,-,0,0,-,0,,,,,,2026-12-10,Best-of-Five,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AD,Day 2,Lower R1,0,-,0,0,-,0,,,,,,2026-12-10,Best-of-Five,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AE,Day 2,Lower R1,0,-,0,0,-,0,,,,,,2026-12-10,Best-of-Five,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AF,Day 2,Lower R1,0,-,0,0,-,0,,,,,,2026-12-10,Best-of-Five,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AG,Day 2,Lower R1,0,-,0,0,-,0,,,,,,2026-12-10,Best-of-Five,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AH,Day 2,Lower R2,0,-,0,0,-,0,,,,,,2026-12-10,Best-of-Five,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AI,Day 2,Lower R2,0,-,0,0,-,0,,,,,,2026-12-10,Best-of-Five,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AJ,Day 2,Lower R2,0,-,0,0,-,0,,,,,,2026-12-10,Best-of-Five,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AK,Day 2,Lower R2,0,-,0,0,-,0,,,,,,2026-12-10,Best-of-Five,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AL,Day 3 4A,Lower R3,0,-,0,0,-,0,,,,,,2026-12-11,Best-of-Seven,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AM,Day 3 4A,Lower R3,0,-,0,0,-,0,,,,,,2026-12-11,Best-of-Seven,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AN,Day 3 4A,Lower R3,0,-,0,0,-,0,,,,,,2026-12-11,Best-of-Seven,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AO,Day 3 4A,Lower R3,0,-,0,0,-,0,,,,,,2026-12-11,Best-of-Seven,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+U,Day 4 4A,Upper SF,0,-,0,0,-,0,,,,,,2026-12-12,Best-of-Seven,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+V,Day 4 4A,Upper SF,0,-,0,0,-,0,,,,,,2026-12-12,Best-of-Seven,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AP,Day 4 4A,Lower R4,0,-,0,0,-,0,,,,,,2026-12-12,Best-of-Seven,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AQ,Day 4 4A,Lower R4,0,-,0,0,-,0,,,,,,2026-12-12,Best-of-Seven,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+SM,Day 4 5A,Showmatch,100,Crnovy,0,0,Forky,0,,,,,,2026-12-12,Best-of-Three,Pending Schedule,,,,,,,,,,,,,,,,,,,,,,,,
+W,Day 4 6A,Upper Final,0,-,0,0,-,0,,,,,,2026-12-12,Best-of-Seven,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AR,Day 5 2A,Lower QF,0,-,0,0,-,0,,,,,,2026-12-13,Best-of-Seven,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AS,Day 5 2A,Lower QF,0,-,0,0,-,0,,,,,,2026-12-13,Best-of-Seven,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AT,Day 5 3A,Lower SF,0,-,0,0,-,0,,,,,,2026-12-13,Best-of-Seven,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+AU,Day 5 4A,Lower Final,0,-,0,0,-,0,,,,,,2026-12-13,Best-of-Seven,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,
+X,Day 5 5A,Grand Final,0,-,0,0,-,0,,,,,,2026-12-13,Best-of-Seven,Unconfirmed,,,,,,,,,,,,,,,,,,,,,,,,

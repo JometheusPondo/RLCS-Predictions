@@ -151,4 +151,34 @@ func TestMigrationPreservesMajorAndSeparatesWorlds(t *testing.T) {
 	if err = database.QueryRowContext(ctx, `SELECT count(*) FROM predictions WHERE match_id = 'major-final'`).Scan(&count); err != nil || count != 1 {
 		t.Fatal("Major prediction was lost")
 	}
+
+	// A third event archives Worlds after a one-time backup, without touching its picks.
+	if backup, err = database.BackupBeforeNewEvent(ctx, databasePath, "kickoff", "club-kickoff-2027"); err != nil || backup == "" {
+		t.Fatalf("no backup before new event: %q %v", backup, err)
+	}
+	kickoff, err := database.ActivateTournament(ctx, "kickoff", "Club Championship Kick-Off 2027", "Europe/London")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if backup, err = database.BackupBeforeNewEvent(ctx, databasePath, "kickoff", "club-kickoff-2027"); err != nil || backup != "" {
+		t.Fatal("restart repeated new-event backup")
+	}
+	if again, err = database.ActivateTournament(ctx, "kickoff", "Club Championship Kick-Off 2027", "Europe/London"); err != nil || again.ID != kickoff.ID {
+		t.Fatal("restart duplicated the new event")
+	}
+	if err = worldsStore.SetPrediction(ctx, "the-coin", match.ID, "A"); !errors.Is(err, ErrEventReadOnly) {
+		t.Fatalf("archived Worlds is writable: %v", err)
+	}
+	kickoffStore := database.ForTournament(kickoff.ID)
+	fresh, err := kickoffStore.GetParticipantWithPredictions(ctx, "talent")
+	if err != nil || fresh.Score != 0 || len(fresh.Predictions) != 0 || len(fresh.WinnerPicks) != 0 {
+		t.Fatalf("new event did not start fresh: %+v %v", fresh, err)
+	}
+	worldsAfter, err := worldsStore.GetParticipantWithPredictions(ctx, "talent")
+	if err != nil || len(worldsAfter.WinnerPicks) != 1 || worldsAfter.WinnerPicks[0].TeamName != "New Team A" {
+		t.Fatalf("Worlds champion history changed: %+v %v", worldsAfter, err)
+	}
+	if events, err = database.ListTournaments(ctx); err != nil || len(events) != 3 || events[0].ID != kickoff.ID || events[1].IsActive || events[2].IsActive {
+		t.Fatal("event list invalid after adding the new event")
+	}
 }

@@ -159,9 +159,16 @@ func containsLabel(labels, label string) bool {
 }
 
 func worldsCellMatch(rows [][]string, row, col, tournamentID int, stage, round string, order, bestOf int) (models.Match, error) {
+	return cellMatch(rows, row, col, tournamentID, stage, round, order, bestOf, worldsDate)
+}
+
+// cellMatch reads one bracket-output match block: label at col, team names at
+// col+1 on two consecutive rows, game scores at col+3, and the slot at col+4.
+// A nonzero game score marks the match live, which locks its predictions.
+func cellMatch(rows [][]string, row, col, tournamentID int, stage, round string, order, bestOf int, dateOf func(string) (string, error)) (models.Match, error) {
 	label := strings.TrimSpace(cellAt(rows, row, col))
 	slot := strings.TrimSpace(cellAt(rows, row, col+4))
-	date, err := worldsDate(slot)
+	date, err := dateOf(slot)
 	if err != nil {
 		return models.Match{}, fmt.Errorf("%s match %s: %w", stage, label, err)
 	}

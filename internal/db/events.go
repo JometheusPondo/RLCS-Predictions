@@ -36,6 +36,25 @@ func (db *DB) BackupBeforeEventMigration(ctx context.Context, path string) (stri
 	return backup, nil
 }
 
+// BackupBeforeNewEvent creates a consistent SQLite backup the first time an
+// event is activated, before the previous live event is archived. Restarts
+// with an existing event, and brand-new empty databases, skip it.
+func (db *DB) BackupBeforeNewEvent(ctx context.Context, path, page, label string) (string, error) {
+	var existing, events int
+	if err := db.QueryRowContext(ctx, `SELECT count(*), count(CASE WHEN liquipedia_page = ? THEN 1 END) FROM tournaments`, page).Scan(&events, &existing); err != nil {
+		return "", err
+	}
+	if existing != 0 || events == 0 {
+		return "", nil
+	}
+
+	backup := fmt.Sprintf("%s.pre-%s-%s.bak", path, label, time.Now().UTC().Format("20060102T150405.000000000"))
+	if _, err := db.ExecContext(ctx, `VACUUM INTO ?`, backup); err != nil {
+		return "", fmt.Errorf("backup before new event: %w", err)
+	}
+	return backup, nil
+}
+
 type EventStore struct {
 	*DB
 	tournamentID  int

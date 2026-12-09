@@ -30,6 +30,15 @@ func spaHandler(distFS fs.FS) http.Handler {
 			return
 		}
 
+		// A missing static file (a logo not yet added) is a real 404 that is
+		// never cached. Serving index.html with a 200 here let Cloudflare
+		// cache HTML under a logo's URL for hours, hiding logos added later.
+		if strings.HasPrefix(reqPath, "logos/") || strings.HasPrefix(reqPath, "assets/") {
+			w.Header().Set("Cache-Control", "no-store")
+			http.NotFound(w, r)
+			return
+		}
+
 		// No matching file → serve index.html with a 200 so the SPA boots.
 		// Rewriting the path is how you make http.FileServer return index.html
 		// instead of a 404 for an unknown route.
