@@ -146,12 +146,13 @@ export function ProfilePage() {
   const currentWinnerPick =
     winnerPicks.length > 0 ? winnerPicks[winnerPicks.length - 1] : null;
 
-  // Winner picks lock permanently once Day 1 begins — i.e. once any match has
-  // locked. Derived from the match list the page already fetches; no API
-  // change needed. The Coin and Chat stay editable, mirroring the prediction-
-  // lock exemption and the server (see AddWinnerPick).
+  // A winner pick locks once Day 1 has begun (any match locked) AND the
+  // participant already has one. Someone with no pick can always make one,
+  // and that pick is then final. The Coin and Chat stay editable, mirroring
+  // the prediction-lock exemption and the server (see AddWinnerPick).
+  const dayOneBegun = (matchesQuery.data ?? []).some((m) => m.locked);
   const winnerPickLocked =
-    !ownerOverride && (matchesQuery.data ?? []).some((m) => m.locked) && !isLockExempt(id ?? null);
+    !ownerOverride && dayOneBegun && currentWinnerPick !== null && !isLockExempt(id ?? null);
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-6 space-y-6">
@@ -167,8 +168,8 @@ export function ProfilePage() {
       </header>
 
       {/* Tournament winner pick — an editable selector on your own profile
-          until Day 1 begins; a read-only line otherwise (someone else's
-          profile, or your own once winner picks have locked). */}
+          until it locks; a read-only line otherwise (someone else's profile,
+          or your own once your pick has locked). */}
       {canEdit && !winnerPickLocked ? (
         <section className="space-y-3 rounded-lg border border-zinc-800 bg-zinc-900 p-4">
           <div className="flex items-center justify-between">
@@ -207,6 +208,11 @@ export function ProfilePage() {
               {winnerMutation.isPending ? 'Applying\u2026' : 'Apply'}
             </button>
           </div>
+          {dayOneBegun && !ownerOverride && !isLockExempt(id ?? null) && (
+            <p className="text-sm text-amber-300">
+              The event has started, so your pick is final once you apply it.
+            </p>
+          )}
           {winnerMutation.isError && (
             <p className="text-sm text-red-400">
               Couldn&rsquo;t save winner pick

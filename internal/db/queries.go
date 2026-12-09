@@ -31,10 +31,11 @@ var (
 	// Participants in nonStandardParticipants are never subject to this.
 	ErrPredictionsLocked = errors.New("predictions are locked for this match")
 
-	// ErrWinnerPickLocked is returned by AddWinnerPick once the tournament has
-	// started — winner picks lock permanently the moment Day 1 begins (see
-	// winnerPicksLocked). Participants in nonStandardParticipants are exempt,
-	// mirroring ErrPredictionsLocked.
+	// ErrWinnerPickLocked is returned by AddWinnerPick when a participant who
+	// already has a winner pick tries to change it after Day 1 has begun (see
+	// AddWinnerPick). A participant with no pick is never locked out.
+	// Participants in nonStandardParticipants are exempt, mirroring
+	// ErrPredictionsLocked.
 	ErrWinnerPickLocked = errors.New("winner picks are locked")
 )
 
@@ -718,42 +719,67 @@ func (db *EventStore) checkPredictionWriteable(ctx context.Context, participantI
 // recent row. The caller is responsible for auth and for validating teamName
 // against the tournament's actual teams (see ListTeamNames).
 //
-// Returns ErrWinnerPickLocked once the tournament has started (see
-// winnerPicksLocked). Participants in nonStandardParticipants (The Coin, Chat)
-// are exempt — mirroring the prediction lock — so the operator can still set
-// the benchmark accounts at any time.
+// Before Day 1 anyone may change their pick freely. After Day 1 begins, a
+// participant with no pick for this event may still make one, and that pick
+// is final: a participant who already has a pick gets ErrWinnerPickLocked.
+// The "no pick yet" check and the insert are one statement, so two racing
+// requests cannot both land. Participants in nonStandardParticipants (The
+// Coin, Chat) are exempt — mirroring the prediction lock — so the operator
+// can still set the benchmark accounts at any time.
 func (db *EventStore) AddWinnerPick(ctx context.Context, participantID, teamName string) error {
 	if err := db.requireActive(ctx); err != nil {
 		return err
 	}
-	if !db.ownerOverride && !nonStandardParticipants[participantID] {
-		locked, err := db.winnerPicksLocked(ctx)
-		if err != nil {
+
+	lockable := !db.ownerOverride && !nonStandardParticipants[participantID]
+	started := false
+	if lockable {
+		var err error
+		if started, err = db.dayOneBegun(ctx); err != nil {
 			return err
-		}
-		if locked {
-			return ErrWinnerPickLocked
 		}
 	}
 
-	_, err := db.ExecContext(ctx,
-		`INSERT INTO winner_pick_history (tournament_id, participant_id, team_name) VALUES (?, ?, ?)`,
+	if !started {
+		_, err := db.ExecContext(ctx,
+			`INSERT INTO winner_pick_history (tournament_id, participant_id, team_name) VALUES (?, ?, ?)`,
+			db.tournamentID, participantID, teamName,
+		)
+		return err
+	}
+
+	res, err := db.ExecContext(ctx, `
+		INSERT INTO winner_pick_history (tournament_id, participant_id, team_name)
+		SELECT ?, ?, ?
+		WHERE NOT EXISTS (
+			SELECT 1 FROM winner_pick_history WHERE tournament_id = ? AND participant_id = ?
+		)`,
 		db.tournamentID, participantID, teamName,
+		db.tournamentID, participantID,
 	)
-	return err
+	if err != nil {
+		return err
+	}
+	inserted, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if inserted == 0 {
+		return ErrWinnerPickLocked
+	}
+	return nil
 }
 
-// winnerPicksLocked reports whether tournament-winner picks are locked. They
-// lock permanently the moment Day 1 begins.
+// dayOneBegun reports whether the event's Day 1 has begun, which is when
+// existing winner picks become final.
 //
 // "Day 1 begins" needs no separate time computation. The tournament's earliest
 // match is by definition a Day 1 match, so the first match whose predictions
 // lock is always a Day 1 match — therefore "any match is locked" is exactly
 // "Day 1 has begun". And because Match.Locked is monotonic (a passed lock time
 // stays passed, a started match stays started), once this returns true it
-// never returns false again: the winner pick is frozen for the rest of the
-// event, with no extra "permanent" bookkeeping.
-func (db *EventStore) winnerPicksLocked(ctx context.Context) (bool, error) {
+// never returns false again.
+func (db *EventStore) dayOneBegun(ctx context.Context) (bool, error) {
 	matches, err := db.ListMatches(ctx)
 	if err != nil {
 		return false, err

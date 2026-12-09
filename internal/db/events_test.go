@@ -102,6 +102,19 @@ func TestMigrationPreservesMajorAndSeparatesWorlds(t *testing.T) {
 	if err = worldsStore.SetPrediction(ctx, "talent", match.ID, "A"); !errors.Is(err, ErrPredictionsLocked) {
 		t.Fatalf("normal account bypassed lock: %v", err)
 	}
+
+	if err = worldsStore.AddWinnerPick(ctx, "talent", "New Team B"); !errors.Is(err, ErrWinnerPickLocked) {
+		t.Fatalf("existing champion pick changed after Day 1: %v", err)
+	}
+	if _, err = database.ExecContext(ctx, `INSERT INTO participants (id, display_name, password) VALUES ('late', 'Late', 'x')`); err != nil {
+		t.Fatal(err)
+	}
+	if err = worldsStore.AddWinnerPick(ctx, "late", "New Team B"); err != nil {
+		t.Fatalf("participant without a pick was locked out: %v", err)
+	}
+	if err = worldsStore.AddWinnerPick(ctx, "late", "New Team A"); !errors.Is(err, ErrWinnerPickLocked) {
+		t.Fatalf("late champion pick was not final: %v", err)
+	}
 	for _, id := range []string{"the-coin", "chat"} {
 		if err = worldsStore.SetPrediction(ctx, id, match.ID, "A"); err != nil {
 			t.Fatalf("%s lost exemption: %v", id, err)
