@@ -125,3 +125,16 @@ export interface ApiErrorBody {
   error: string;
   code: string;
 }
+
+// One participant's row from GET /api/insights. Built from locked matches
+// only, leaving out the server's automatic higher-seed picks.
+// region_picks[picked][opponent] counts picks of a team from region `picked`
+// over a team from region `opponent` (e.g. region_picks.EU.NA).
+export interface InsightParticipant {
+  participant_id: string;
+  display_name: string;
+  underdog_picks: number;
+  underdog_decided: number;
+  underdog_wins: number;
+  region_picks: Record<string, Record<string, number>>;
+}

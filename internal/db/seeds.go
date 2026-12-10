@@ -20,9 +20,9 @@ var autoPickExcludedIDs = []string{models.AdminID, models.OwnerID, "the-coin", "
 var autoPickExcludedNames = []string{"the coin", "coin", "chat", "lief"}
 
 // ReplaceTeamSeeds swaps the event's whole seed list for seeds (team name →
-// seed). Only the live event can be written; an empty map is ignored so a
-// blank sheet read never wipes good seeds.
-func (db *DB) ReplaceTeamSeeds(ctx context.Context, tournamentID int, seeds map[string]int) error {
+// seed and region). Only the live event can be written; an empty map is
+// ignored so a blank sheet read never wipes good seeds.
+func (db *DB) ReplaceTeamSeeds(ctx context.Context, tournamentID int, seeds map[string]models.TeamSeed) error {
 	if len(seeds) == 0 {
 		return nil
 	}
@@ -44,10 +44,10 @@ func (db *DB) ReplaceTeamSeeds(ctx context.Context, tournamentID int, seeds map[
 	if _, err := tx.ExecContext(ctx, `DELETE FROM team_seeds WHERE tournament_id = ?`, tournamentID); err != nil {
 		return err
 	}
-	for team, seed := range seeds {
+	for team, info := range seeds {
 		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO team_seeds (tournament_id, team_name, seed) VALUES (?, ?, ?)`,
-			tournamentID, team, seed,
+			`INSERT INTO team_seeds (tournament_id, team_name, seed, region) VALUES (?, ?, ?, ?)`,
+			tournamentID, team, info.Seed, info.Region,
 		); err != nil {
 			return err
 		}

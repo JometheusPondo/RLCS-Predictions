@@ -16,6 +16,7 @@ import type {
   LoginResponse,
   Tournament,
   MatchPicker,
+  InsightParticipant,
 } from '../types/api';
 import { getToken } from '../lib/auth';
 
@@ -93,6 +94,9 @@ export const api = {
   // the current day. It never alters the leaderboard — the caller overlays the
   // per-participant deltas onto the real, points-sorted board.
   getSimulation: (eventId: number): Promise<SimulationResponse> => request<SimulationResponse>('/simulation', undefined, eventId),
+
+  getInsights: (eventId: number): Promise<InsightParticipant[]> =>
+    request<InsightParticipant[]>('/insights', undefined, eventId),
 
   // NOTE: self-registration is currently disabled — POST /api/participants is
   // not registered on the backend, so calling this will 404. Kept for when an

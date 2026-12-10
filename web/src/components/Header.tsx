@@ -36,6 +36,9 @@ export function Header() {
           <Link to={`/leaderboard${eventSearch}`} className="hover:text-white">
             Leaderboard
           </Link>
+          <Link to={`/insights${eventSearch}`} className="hover:text-white">
+            Prediction Insights
+          </Link>
           {token ? (
             <>
               <Link to={token === OWNER_ID ? `/leaderboard${eventSearch}` : `/profile/${token}${eventSearch}`} className="hover:text-white">

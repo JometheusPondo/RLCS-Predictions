@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strconv"
 	"testing"
+
+	"github.com/jometheuspondo/rlcs-predictions/internal/models"
 )
 
 func TestAutoPickHigherSeedAtLock(t *testing.T) {
@@ -25,17 +27,22 @@ func TestAutoPickHigherSeedAtLock(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = database.ReplaceTeamSeeds(ctx, old.ID, map[string]int{"FURIA": 10, "AGG": 7}); err != nil {
+	if err = database.ReplaceTeamSeeds(ctx, old.ID, map[string]models.TeamSeed{"FURIA": {Seed: 10}, "AGG": {Seed: 7}}); err != nil {
 		t.Fatal(err)
 	}
 	event, err := database.ActivateTournament(ctx, "kickoff", "Kick-Off", "Europe/London")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = database.ReplaceTeamSeeds(ctx, old.ID, map[string]int{"FURIA": 1}); !errors.Is(err, ErrEventReadOnly) {
+	if err = database.ReplaceTeamSeeds(ctx, old.ID, map[string]models.TeamSeed{"FURIA": {Seed: 1}}); !errors.Is(err, ErrEventReadOnly) {
 		t.Fatalf("archived seeds writable: %v", err)
 	}
-	if err = database.ReplaceTeamSeeds(ctx, event.ID, map[string]int{"FURIA": 10, "AGG": 7, "NRG": 15, "PWR": 14}); err != nil {
+	if err = database.ReplaceTeamSeeds(ctx, event.ID, map[string]models.TeamSeed{
+		"FURIA": {Seed: 10, Region: "SAM"},
+		"AGG":   {Seed: 7, Region: "NA"},
+		"NRG":   {Seed: 15, Region: "NA"},
+		"PWR":   {Seed: 14, Region: "OCE"},
+	}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -107,5 +114,13 @@ func TestAutoPickHigherSeedAtLock(t *testing.T) {
 		if got[i] != want[i] {
 			t.Fatalf("predictions = %v, want %v", got, want)
 		}
+	}
+
+	insightRows, err := store.Insights(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(insightRows) != 1 || insightRows[0].ParticipantID != "alice" || insightRows[0].RegionPicks["SAM"]["NA"] != 1 {
+		t.Fatalf("insights = %+v, want only alice's own pick of FURIA (SAM) over AGG (NA)", insightRows)
 	}
 }

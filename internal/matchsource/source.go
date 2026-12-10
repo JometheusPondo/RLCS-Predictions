@@ -41,8 +41,8 @@ type MatchSource interface {
 }
 
 // SeedSource is optionally implemented by sources that also publish each
-// team's tournament seed. FetchSeeds returns team name → seed (1 = top),
-// with names normalized the same way as Match.TeamA / TeamB.
+// team's tournament seed and region. FetchSeeds returns team name → seed and
+// region, with names normalized the same way as Match.TeamA / TeamB.
 type SeedSource interface {
-	FetchSeeds(ctx context.Context) (map[string]int, error)
+	FetchSeeds(ctx context.Context) (map[string]models.TeamSeed, error)
 }

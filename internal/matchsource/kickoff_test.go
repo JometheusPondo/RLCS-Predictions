@@ -114,7 +114,11 @@ EU8,24,[EU Kick-Off Open Winner],
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]int{"Team Falcons": 1, "FURIA": 10, "Wildcard": 23}
+	want := map[string]models.TeamSeed{
+		"Team Falcons": {Seed: 1, Region: "MENA"},
+		"FURIA":        {Seed: 10, Region: "SAM"},
+		"Wildcard":     {Seed: 23, Region: "OCE"},
+	}
 	if len(seeds) != len(want) {
 		t.Fatalf("seeds = %v, want %v", seeds, want)
 	}
@@ -122,6 +126,11 @@ EU8,24,[EU Kick-Off Open Winner],
 		if seeds[team] != seed {
 			t.Fatalf("seeds = %v, want %v", seeds, want)
 		}
+	}
+
+	noIDs, err := parseKickoffSeeds(readCSVString(t, "Seed,Team Name\n1,A\n"))
+	if err != nil || noIDs["A"] != (models.TeamSeed{Seed: 1}) {
+		t.Fatalf("seeds without team ids = %v, %v", noIDs, err)
 	}
 
 	dup := readCSVString(t, "Seed,Team Name\n1,A\n1,B\n")

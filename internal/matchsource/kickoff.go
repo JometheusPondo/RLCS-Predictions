@@ -88,8 +88,8 @@ func (s *KickoffSource) FetchMatches(ctx context.Context) ([]models.Match, error
 	return parseKickoff(bracket, schedule, s.sheet.tournamentID)
 }
 
-// FetchSeeds reads each team's seed from the Team Information tab.
-func (s *KickoffSource) FetchSeeds(ctx context.Context) (map[string]int, error) {
+// FetchSeeds reads each team's seed and region from the Team Information tab.
+func (s *KickoffSource) FetchSeeds(ctx context.Context) (map[string]models.TeamSeed, error) {
 	rows, err := s.sheet.fetchCSV(ctx, kickoffTeamInfoGID)
 	if err != nil {
 		return nil, fmt.Errorf("Kick-Off team information tab: %w", err)
@@ -100,24 +100,28 @@ func (s *KickoffSource) FetchSeeds(ctx context.Context) (map[string]int, error) 
 // parseKickoffSeeds finds the "Seed" and "Team Name" columns by header and
 // keeps every row with a whole-number seed and a real team name. Rows still
 // holding a bracketed placeholder ("[EU Kick-Off Open Winner]") are skipped.
-func parseKickoffSeeds(rows [][]string) (map[string]int, error) {
+// The region comes from the optional "team_id" column ("MENA1" → "MENA");
+// without that column every region is "".
+func parseKickoffSeeds(rows [][]string) (map[string]models.TeamSeed, error) {
 	if len(rows) == 0 {
 		return nil, fmt.Errorf("Kick-Off team information is empty")
 	}
-	seedCol, nameCol := -1, -1
+	seedCol, nameCol, idCol := -1, -1, -1
 	for col, cell := range rows[0] {
 		switch strings.TrimSpace(cell) {
 		case "Seed":
 			seedCol = col
 		case "Team Name":
 			nameCol = col
+		case "team_id":
+			idCol = col
 		}
 	}
 	if seedCol < 0 || nameCol < 0 {
 		return nil, fmt.Errorf("Kick-Off team information headers changed")
 	}
 
-	seeds := make(map[string]int)
+	seeds := make(map[string]models.TeamSeed)
 	taken := make(map[int]string)
 	for _, row := range rows[1:] {
 		seed, err := strconv.Atoi(strings.TrimSpace(cellInRow(row, seedCol)))
@@ -130,9 +134,20 @@ func parseKickoffSeeds(rows [][]string) (map[string]int, error) {
 			return nil, fmt.Errorf("Kick-Off seed %d given to both %s and %s", seed, other, name)
 		}
 		taken[seed] = name
-		seeds[name] = seed
+		seeds[name] = models.TeamSeed{Seed: seed, Region: regionFromTeamID(cellInRow(row, idCol))}
 	}
 	return seeds, nil
+}
+
+// regionFromTeamID returns the leading letters of a sheet team id, uppercased
+// ("MENA1" → "MENA", "eu8" → "EU"). A blank or missing id gives "".
+func regionFromTeamID(id string) string {
+	id = strings.ToUpper(strings.TrimSpace(id))
+	end := 0
+	for end < len(id) && id[end] >= 'A' && id[end] <= 'Z' {
+		end++
+	}
+	return id[:end]
 }
 
 func parseKickoff(bracket, schedule [][]string, tournamentID int) ([]models.Match, error) {

@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Header } from './components/Header';
 import { LandingPage } from './pages/LandingPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
+import { InsightsPage } from './pages/InsightsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { EventProvider } from './components/EventProvider';
 import { useEvent } from './lib/events';
@@ -33,6 +34,7 @@ function EventRoutes() {
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route path="/profile/:id" element={<ProfilePage />} />
         <Route path="/leaderboard" element={<LeaderboardPage />} />
+        <Route path="/insights" element={<InsightsPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>

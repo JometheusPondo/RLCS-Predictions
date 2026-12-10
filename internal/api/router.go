@@ -61,6 +61,7 @@ func NewRouter(d Deps) http.Handler {
 		r.Get("/matches", s.listMatches)
 		r.Get("/matches/{match_id}/picks", s.matchPickers)
 		r.Get("/simulation", s.getSimulation)
+		r.Get("/insights", s.listInsights)
 		r.Get("/sync/status", s.syncStatus)
 
 		r.Post("/login", s.login)

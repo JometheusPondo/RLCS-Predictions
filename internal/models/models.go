@@ -156,6 +156,14 @@ type Match struct {
 	SeedB        *int          `json:"seed_b"`
 }
 
+// TeamSeed is one team's entry in an event's team list: its tournament seed
+// (1 = top) and its home region code ("EU", "NA", "SAM", "MENA", ...). Region
+// is "" when the source doesn't publish one.
+type TeamSeed struct {
+	Seed   int
+	Region string
+}
+
 // SyncStatus is the shape returned by GET /api/sync/status.
 type SyncStatus struct {
 	LastSyncedAt *string `json:"last_synced_at"`

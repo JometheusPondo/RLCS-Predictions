@@ -48,6 +48,12 @@ const (
 // an underdog side; 5 or more humans and it is not.
 const UnderdogMaxHumanPicks = 4
 
+// IsUnderdogCount reports whether a side picked by humanPicks humans is an
+// underdog side, i.e. a correct pick on it earns PointsCorrectUnderdog.
+func IsUnderdogCount(humanPicks int) bool {
+	return humanPicks <= UnderdogMaxHumanPicks
+}
+
 // UnderdogSide reports which side of a match is "the underdog" for display
 // purposes, given the human pick counts on side A and side B. It is a pure
 // helper, separate from ComputeScores: the leaderboard scores every pick, but
@@ -166,7 +172,7 @@ func pointsFor(m models.Match, p PredictionRow, pickCount map[string]int) int {
 		// pickCount holds only human (non-benchmark) picks. A pick is an
 		// underdog pick when at most UnderdogMaxHumanPicks humans chose that
 		// side — the same test for every row, human or benchmark.
-		if pickCount[p.MatchID+"|"+p.Pick] <= UnderdogMaxHumanPicks {
+		if IsUnderdogCount(pickCount[p.MatchID+"|"+p.Pick]) {
 			return PointsCorrectUnderdog
 		}
 		return PointsCorrect
