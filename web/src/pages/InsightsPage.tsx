@@ -254,15 +254,18 @@ function RegionRow({ name, left, right, leftPicks, total }: RegionRowProps) {
   );
 }
 
-// Segment is one region's share of a RegionRow bar. Its label is hidden when
-// the segment is too narrow to hold it; the other side's number still reads.
+// Segment is one region's share of a RegionRow bar, sized by flex-grow so a
+// 0% side can still show a small unlabeled block of its color. Its label is
+// hidden when the segment is too narrow to hold it.
 function Segment({ pct, color }: { pct: number; color: string }) {
-  if (pct === 0) return null;
+  if (pct === 0) {
+    return <div className="h-full w-2 flex-none" style={{ backgroundColor: color }} />;
+  }
 
   return (
     <div
-      className="flex h-full items-center justify-center text-xs font-bold text-zinc-950"
-      style={{ width: `${pct}%`, backgroundColor: color }}
+      className="flex h-full min-w-0 basis-0 items-center justify-center text-xs font-bold text-zinc-950"
+      style={{ flexGrow: pct, backgroundColor: color }}
     >
       {pct >= 10 && `${pct}%`}
     </div>
