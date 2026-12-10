@@ -11,22 +11,6 @@ import { SkeletonRow } from '../components/Skeleton';
 import { WinnerPickStrip } from '../components/WinnerPickStrip';
 import type { Match, Participant, Pick, SimulationResult } from '../types/api';
 
-const MONTHS = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-];
-
-// formatDay turns an ISO date ("2026-05-22") into a short label ("May 22").
-// Falls back to the raw string if it doesn't parse.
-function formatDay(iso: string): string {
-  const parts = iso.split('-');
-  if (parts.length !== 3) return iso;
-  const monthIdx = Number(parts[1]) - 1;
-  const day = Number(parts[2]);
-  if (monthIdx < 0 || monthIdx > 11 || Number.isNaN(day)) return iso;
-  return `${MONTHS[monthIdx]} ${day}`;
-}
-
 // Leaderboard (spec § 7.3): participants sorted by score DESC, click a row to
 // open a read-only drawer showing that person's picks across every round.
 //
@@ -90,23 +74,14 @@ export function LeaderboardPage() {
     return map;
   }, [simulationQuery.data]);
 
-  const simDay = simulationQuery.data?.simulation_day ?? null;
-
   const selected = ranked.find((p) => p.id === selectedId) ?? null;
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-6">
       <h1 className="text-2xl font-semibold tracking-tight">Leaderboard</h1>
       {ownerOverride && <p className="text-sm text-amber-300">Owner mode · Select a participant to edit their picks.</p>}
-      <p className="mt-1 text-sm text-zinc-400">{event.name}{event.is_active ? ' · All formats' : ' · Archived results'}</p>
       {!event.is_active && matchesQuery.data && completedCount === 0 && (
         <p className="mt-4 rounded-md border border-zinc-800 bg-zinc-900 p-3 text-sm text-zinc-400">No completed results are stored for this event in this database.</p>
-      )}
-
-      {simDay && (
-        <p className="mt-1 text-sm text-zinc-500">
-          Projected swing — positions each player could move by the end of {formatDay(simDay)}.
-        </p>
       )}
 
       {participantsQuery.isPending && (
